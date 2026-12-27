@@ -35,7 +35,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           # Extract and clean changelog for this specific version
-          CHANGES=$(dpkg-parsechangelog -l debian/changelog --since "${VERSION}" --until "${VERSION}" --show-field Changes | \
+          CHANGES=$(dpkg-parsechangelog -l debian/changelog --from "${VERSION}" --to "${VERSION}" --show-field Changes | \
             sed '/^[a-zA-Z0-9-].*([^)]*)[[:space:]]*.*$/d' | \
             sed 's/^[[:space:]]*\.[[:space:]]*$//' | \
             sed '/^[[:space:]]*$/d' | \
@@ -64,6 +64,8 @@ jobs:
                 repo: context.repo.repo,
                 workflow_id: 'package-build.yml',
                 head_sha: context.sha,
+                // Only a tag push, never a pull request build of the same commit.
+                event: 'push',
                 status: 'success'
               });
 
