@@ -15,7 +15,10 @@ concurrency:
 
 jobs:
   build-debian:
-    if: vars.CI_ENABLED_ORG_AI_ASSISTED == 'true'
+    # Fork pull requests must not run their code here.
+    if: >-
+      vars.CI_ENABLED_ORG_AI_ASSISTED == 'true'
+      && (github.event.pull_request.head.repo.full_name == github.repository || github.event_name != 'pull_request')
     runs-on: ubuntu-latest
     container: debian:trixie-slim
     timeout-minutes: 30
