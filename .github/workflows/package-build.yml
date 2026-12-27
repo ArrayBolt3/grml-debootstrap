@@ -31,14 +31,12 @@ jobs:
         with:
           path: source
           persist-credentials: false
-      - name: Resolve dist-ai ref
-        id: resolve_dist_ai
-        uses: org-ai-assisted/developer-meta-files/.github/actions/resolve-companion-ref@ai
       - name: Checkout dist-ai (build script)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: org-ai-assisted/dist-ai
-          ref: ${{ steps.resolve_dist_ai.outputs.ref }}
+          # Fixed: a ref derived from the pushed tag could select an unmerged branch.
+          ref: ai
           path: dist-ai
           persist-credentials: false
       - name: Build package
