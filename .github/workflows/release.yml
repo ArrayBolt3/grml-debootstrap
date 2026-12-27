@@ -18,6 +18,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Extract version from tag
         id: version
@@ -29,9 +31,9 @@ jobs:
 
       - name: Extract changelog entry
         id: changelog
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
-
           # Extract and clean changelog for this specific version
           CHANGES=$(dpkg-parsechangelog -l debian/changelog --since "${VERSION}" --until "${VERSION}" --show-field Changes | \
             sed '/^[a-zA-Z0-9-].*([^)]*)[[:space:]]*.*$/d' | \
@@ -62,8 +64,7 @@ jobs:
                 repo: context.repo.repo,
                 workflow_id: 'package-build.yml',
                 head_sha: context.sha,
-                status: 'completed',
-                conclusion: 'success'
+                status: 'success'
               });
 
               if (runs.data.workflow_runs.length > 0) {
@@ -89,11 +90,11 @@ jobs:
       - name: Create GitHub Release
         run: |
           DEB_FILE=$(find artifacts -name "*.deb" -printf "%f\n" | head -1)
-          gh release create "${{ steps.version.outputs.tag }}" \
-            --title "Release ${{ steps.version.outputs.tag }}" \
-            --notes "## Changes in ${{ steps.version.outputs.version }}
+          gh release create "${TAG}" \
+            --title "Release ${TAG}" \
+            --notes "## Changes in ${VERSION}
 
-          ${{ steps.changelog.outputs.description }}
+          ${DESCRIPTION}
 
           ---
 
@@ -104,4 +105,7 @@ jobs:
           \`\`\`" \
             artifacts/*
         env:
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          DESCRIPTION: ${{ steps.changelog.outputs.description }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
